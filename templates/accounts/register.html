@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card">
+    <h2>Create Account</h2>
+    <form method="post">
+        {% csrf_token %}
+        <label>Full Name</label>{{ form.full_name }}
+        <label>Email</label>{{ form.email }}
+        <label>Username</label>{{ form.username }}
+        <label>Password</label>{{ form.password1 }}
+        <div class="strength"><span id="strengthBar"></span></div>
+        <small class="muted">Min 8 characters</small>
+        <label>Confirm Password</label>{{ form.password2 }}
+        <small class="muted" id="pwMatchHint">Passwords must match</small>
+        <button class="btn btn-accent w-full" type="submit">Create Account</button>
+    </form>
+    <p class="center">Already have an account? <a href="{% url 'accounts:login' %}">Sign In →</a></p>
+</div>
+{% endblock %}

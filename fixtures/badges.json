@@ -1,0 +1,9 @@
+[
+  {"model": "notes.badge", "pk": 1, "fields": {"name": "First Note", "icon": "award", "description": "Created your first note", "condition": "notes_count >= 1"}},
+  {"model": "notes.badge", "pk": 2, "fields": {"name": "Week Warrior", "icon": "flame", "description": "7-day writing streak", "condition": "current_streak >= 7"}},
+  {"model": "notes.badge", "pk": 3, "fields": {"name": "Month Master", "icon": "trophy", "description": "30-day writing streak", "condition": "current_streak >= 30"}},
+  {"model": "notes.badge", "pk": 4, "fields": {"name": "CTF Solver", "icon": "lock", "description": "Solved first CTF note", "condition": "ctf_notes_count >= 1"}},
+  {"model": "notes.badge", "pk": 5, "fields": {"name": "Scholar", "icon": "book-open", "description": "Created 50 notes", "condition": "notes_count >= 50"}},
+  {"model": "notes.badge", "pk": 6, "fields": {"name": "Popular", "icon": "eye", "description": "A note reached 100 views", "condition": "max_views >= 100"}},
+  {"model": "notes.badge", "pk": 7, "fields": {"name": "Archivist", "icon": "file-text", "description": "Uploaded 10 documents", "condition": "docs_uploaded >= 10"}}
+]

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Active Sessions</h1>
+<table class="table">
+    <thead><tr><th>Device</th><th>Browser</th><th>IP Address</th><th>Last Active</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+        <tr {% if s.current %}class="current-row"{% endif %}>
+            <td>{{ s.device }} {% if s.current %}(current){% endif %}</td>
+            <td>{{ s.browser }}</td>
+            <td>{{ s.ip_address }}</td>
+            <td>{{ s.last_active }}</td>
+            <td>
+                {% if not s.current %}
+                    <form method="post" action="{% url 'accounts:revoke_session' s.session_key %}">{% csrf_token %}
+                        <button class="btn btn-outline danger">Revoke</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+<form method="post">{% csrf_token %}
+    <input type="hidden" name="revoke_all" value="1">
+    <button class="btn btn-outline danger">Revoke All Other Sessions</button>
+</form>
+{% endblock %}

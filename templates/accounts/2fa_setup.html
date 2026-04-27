@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card large">
+    <h2>2FA Setup</h2>
+    <div class="steps"><span class="{% if step == 1 %}active{% endif %}">Step 1</span><span class="{% if step == 2 %}active{% endif %}">Step 2</span><span class="{% if step == 3 %}active{% endif %}">Step 3</span></div>
+
+    {% if step == 1 %}
+        <h3>Scan QR</h3>
+        <img src="data:image/png;base64,{{ qr_base64 }}" alt="QR code">
+        <p class="mono">{{ secret_key }}</p>
+        <form method="post">{% csrf_token %}<button class="btn btn-accent">Next</button></form>
+    {% elif step == 2 %}
+        <h3>Verify</h3>
+        <form method="post">{% csrf_token %}
+            <input type="text" name="token" maxlength="6" required>
+            <button class="btn btn-accent">Confirm</button>
+        </form>
+    {% else %}
+        <h3>Backup Codes</h3>
+        <div class="code-grid">{% for code in backup_codes %}<span class="mono">{{ code }}</span>{% endfor %}</div>
+        <a href="{% url 'accounts:download_backup_codes' %}" class="btn btn-outline">Download codes</a>
+        <form method="post">{% csrf_token %}<button class="btn btn-accent">I've saved my codes</button></form>
+    {% endif %}
+</div>
+{% endblock %}

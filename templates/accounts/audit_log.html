@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="heading-row"><h1>Activity Log</h1><a class="btn btn-outline" href="?export=csv">Export CSV</a></div>
+<form method="get" class="filter-bar">
+    <select name="action">
+        <option value="">All actions</option>
+        <option value="view">View</option><option value="create">Create</option><option value="edit">Edit</option>
+        <option value="delete">Delete</option><option value="download">Download</option><option value="login">Login</option>
+    </select>
+    <input type="date" name="start">
+    <input type="date" name="end">
+    <button class="btn btn-outline">Filter</button>
+</form>
+<table class="table">
+    <thead><tr><th>Timestamp</th><th>Action</th><th>Target</th><th>IP Address</th></tr></thead>
+    <tbody>
+    {% for log in page_obj %}
+    <tr>
+        <td>{{ log.timestamp }}</td>
+        <td><span class="action-badge {{ log.action }}">{{ log.action }}</span></td>
+        <td>{{ log.target }}</td>
+        <td>{{ log.ip_address }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+<div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endblock %}

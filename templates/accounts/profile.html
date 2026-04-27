@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load icons badge_icons %}
+{% block content %}
+<section class="profile-head">
+    {% if request.user.avatar %}
+        <img src="{{ request.user.avatar.url }}" class="avatar-lg" alt="avatar">
+    {% else %}
+        <div class="avatar-lg fallback">{{ request.user.username|first|upper }}</div>
+    {% endif %}
+    <div>
+        <h2>{{ request.user.username }}</h2>
+        <p class="muted">{{ request.user.email }}</p>
+        <p>{{ request.user.bio }}</p>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card"><h4>Notes Written</h4><p>{{ notes_count }}</p></div>
+    <div class="stat-card"><h4>Docs Uploaded</h4><p>{{ docs_uploaded }}</p></div>
+    <div class="stat-card"><h4>Member Since</h4><p>{{ request.user.created_at|date:'M Y' }}</p></div>
+    <div class="stat-card"><h4>{{ 'flame'|icon_svg }}Streak</h4><p>{{ streak.current_streak|default:0 }}</p></div>
+</section>
+
+<h3>Badge Trophy Shelf</h3>
+<div class="badge-grid">
+    {% for ub in earned_badges %}<div class="badge-card">{{ ub.badge.icon|badge_icon }} <span>{{ ub.badge.name }}</span><small>{{ ub.earned_at|date:'M d, Y' }}</small></div>{% endfor %}
+    {% for b in locked_badges %}<div class="badge-card locked"><span class="badge-lock">{{ 'lock'|icon_svg }}</span> {{ b.name }}</div>{% endfor %}
+</div>
+
+<h3>Recent Notes</h3>
+<div class="notes-grid">
+    {% for note in notes %}
+    <article class="note-card compact"><h4><a href="{% url 'notes:detail' note.slug %}">{{ note.title }}</a></h4></article>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load icons %}
+{% load icons %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="note-form">
+    {% csrf_token %}
+
+    <section class="form-section">
+        <h3>COVER IMAGE</h3>
+        <label class="drop-zone" for="id_cover_image">
+            <input type="file" name="cover_image" id="id_cover_image" hidden>
+            <div class="drop-label">{{ 'cloud'|icon_svg }} Drop cover image here</div>
+            <img id="coverPreview" class="cover-preview" {% if form.instance.cover_image %}src="{{ form.instance.cover_image.url }}"{% endif %} alt="preview">
+            <button type="button" class="remove-btn" id="removeCoverBtn">×</button>
+        </label>
+    </section>
+
+    <section class="form-section">
+        <h3>TITLE</h3>
+        {{ form.title }}
+    </section>
+
+    <section class="form-section">
+        <h3>CATEGORY</h3>
+        <div class="grid-2">
+            {{ form.main_category }}
+            <select name="category" id="id_category">
+                <option value="">Select subcategory</option>
+                {% for sub in subcategories %}
+                    <option value="{{ sub.id }}" data-parent="{{ sub.parent.slug }}" data-slug="{{ sub.slug }}" {% if form.instance.category_id == sub.id %}selected{% endif %}>{{ sub.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </section>
+
+    <section class="form-section" id="ctfSection">
+        <h3>CTF DETAILS</h3>
+        <div class="grid-2">
+            {{ form.ctf_platform }}
+            {{ form.ctf_difficulty }}
+            {{ form.ctf_status }}
+            {{ form.ctf_flag }}
+        </div>
+        {{ form.ctf_tags }}
+    </section>
+
+    <section class="form-section">
+        <h3>BODY</h3>
+        {{ form.media }}
+        {{ form.body }}
+    </section>
+
+    <section class="form-section">
+        <h3>INLINE SCREENSHOTS</h3>
+        <div id="screenshotsContainer"></div>
+        <button type="button" class="btn btn-outline" id="addScreenshotBtn">{{ 'plus'|icon_svg }} Add Screenshot</button>
+    </section>
+
+    <section class="form-section">
+        <h3>REFERENCE DOCUMENTS</h3>
+        <label class="drop-zone" for="id_document_files">
+            {{ form.document_files }}
+            <div class="drop-label">Drop documents here — PDF, DOC, DOCX, TXT up to 20MB</div>
+        </label>
+        <div id="documentsContainer"></div>
+        <button type="button" class="btn btn-outline" id="addDocBtn">{{ 'plus'|icon_svg }} Add Document</button>
+        <p class="muted" id="docWarning"></p>
+    </section>
+
+    <section class="form-section">
+        <h3>SETTINGS</h3>
+        <label>{{ form.is_protected }} {{ 'lock'|icon_svg }} PIN Protect</label>
+        <div id="pinFieldWrap">{{ form.access_pin }}</div>
+        <label><input type="checkbox" id="scheduleToggle" name="schedule_publish"> {{ 'clock'|icon_svg }} Schedule Publish</label>
+        <div id="scheduleWrap">{{ form.publish_at }}</div>
+        <label>{{ form.is_pinned }} {{ 'pin'|icon_svg }} Pin to Top</label>
+    </section>
+
+    <footer class="form-footer">
+        <button class="btn btn-accent" type="submit">Save Note</button>
+        <a class="btn btn-link" href="{% url 'notes:list' %}">Cancel</a>
+    </footer>
+</form>
+{% endblock %}

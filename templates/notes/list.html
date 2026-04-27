@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load icons %}
+{% block content %}
+<section class="stats-grid">
+    <div class="stat-card"><h4>{{ 'flame'|icon_svg }}Day Streak</h4><p class="countup" data-count="{{ streak.current_streak|default:0 }}">0</p></div>
+    <div class="stat-card"><h4>{{ 'notebook'|icon_svg }}This Week</h4><p class="countup" data-count="{{ week_count }}">0</p></div>
+    <div class="stat-card"><h4>{{ 'calendar'|icon_svg }}This Month</h4><p class="countup" data-count="{{ month_count }}">0</p></div>
+    <div class="stat-card"><h4>{{ 'eye'|icon_svg }}Total Views</h4><p class="countup" data-count="{{ total_views }}">0</p></div>
+</section>
+
+<section class="dual-panel">
+    <div class="panel">
+        <h3>MOST VIEWED</h3>
+        {% for note in most_viewed %}
+            <a class="compact-row" href="{% url 'notes:detail' note.slug %}">
+                <span>{{ forloop.counter }}</span>
+                <span class="row-title">{{ note.title }}</span>
+                <span>{{ 'eye'|icon_svg }} {{ note.view_count }}</span>
+            </a>
+        {% empty %}
+            <div class="compact-row muted">No views recorded yet</div>
+        {% endfor %}
+    </div>
+    <div class="panel">
+        <h3>ON THIS DAY</h3>
+        <small>{% now "F j" %}</small>
+        {% for note in on_this_day %}
+            <a class="compact-row" href="{% url 'notes:detail' note.slug %}">
+                <span>{{ 'notebook'|icon_svg }}</span>
+                <span class="row-title">{{ note.title }}</span>
+                <span>{{ note.created_at|timesince }} ago</span>
+            </a>
+        {% empty %}
+            <div class="compact-row muted">Nothing written on this day in past years</div>
+        {% endfor %}
+    </div>
+</section>
+
+<form class="search-pill" method="get">
+    <span>{{ 'search'|icon_svg }}</span>
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search title and body...">
+</form>
+
+<section class="notes-grid">
+    {% for note in notes %}
+    <article class="note-card">
+        {% if note.is_pinned %}<span class="pin">{{ 'paperclip'|icon_svg }}</span>{% endif %}
+        {% if note.cover_image %}<img src="{{ note.cover_image.url }}" alt="cover">{% endif %}
+        <div class="card-body">
+            <h3><a href="{% url 'notes:detail' note.slug %}">{{ note.title }}</a></h3>
+            <p>{{ note.body|striptags|truncatewords:15 }}</p>
+            <div class="chips">
+                {% if note.category %}<span class="chip" style="background: {{ note.category.color }}22; color: {{ note.category.color }}">{{ note.category.name }}</span>{% endif %}
+                {% if note.ctf_status %}<span class="chip ctf {{ note.ctf_difficulty|lower }}">{{ note.ctf_status }} · {{ note.ctf_difficulty }}</span>{% endif %}
+            </div>
+            <div class="card-foot">
+                <span>{{ 'eye'|icon_svg }} {{ note.views.count }}</span>
+                <span>{{ 'clock'|icon_svg }} {{ note.reading_time }} min read</span>
+                <span>{{ note.created_at|date:'M d, Y' }}</span>
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <p class="muted center">No notes found for your search.</p>
+    {% endfor %}
+</section>
+{% endblock %}

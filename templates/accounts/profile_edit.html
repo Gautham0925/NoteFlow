@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card large">
+    <h2>Edit Profile</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="avatar-edit">
+            {% if request.user.avatar %}<img id="avatarPreview" src="{{ request.user.avatar.url }}" class="avatar-lg" alt="avatar">{% else %}<div class="avatar-lg fallback" id="avatarPreview">{{ request.user.username|first|upper }}</div>{% endif %}
+            {{ form.avatar }}
+        </div>
+        <label>Full Name</label>{{ form.full_name }}
+        <label>Username</label>{{ form.username }}
+        <label>Email</label>{{ form.email }}
+        <label>Bio</label>{{ form.bio }}
+        <small><span id="bioCounter">0</span>/300</small>
+        <button class="btn btn-accent" type="submit">Save</button>
+        <a class="btn btn-link" href="{% url 'accounts:profile' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

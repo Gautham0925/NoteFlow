@@ -1,0 +1,57 @@
+[
+  {"model": "notes.category", "pk": 1, "fields": {"name": "Technology", "slug": "technology", "parent": null, "main_type": "technology", "icon": "code", "color": "#3b82f6", "description": "Technology notes"}},
+  {"model": "notes.category", "pk": 2, "fields": {"name": "Cybersecurity", "slug": "cybersecurity", "parent": null, "main_type": "cybersecurity", "icon": "shield", "color": "#E94560", "description": "Cybersecurity notes"}},
+  {"model": "notes.category", "pk": 3, "fields": {"name": "Educational", "slug": "educational", "parent": null, "main_type": "educational", "icon": "graduation-cap", "color": "#22c55e", "description": "Educational notes"}},
+  {"model": "notes.category", "pk": 4, "fields": {"name": "Global News", "slug": "global-news", "parent": null, "main_type": "global-news", "icon": "globe", "color": "#f97316", "description": "Global news notes"}},
+  {"model": "notes.category", "pk": 5, "fields": {"name": "Science & Research", "slug": "science-research", "parent": null, "main_type": "science-research", "icon": "microscope", "color": "#06b6d4", "description": "Research notes"}},
+  {"model": "notes.category", "pk": 6, "fields": {"name": "Finance & Markets", "slug": "finance-markets", "parent": null, "main_type": "finance-markets", "icon": "chart", "color": "#f59e0b", "description": "Finance notes"}},
+  {"model": "notes.category", "pk": 7, "fields": {"name": "Health & Wellness", "slug": "health-wellness", "parent": null, "main_type": "health-wellness", "icon": "heart", "color": "#10b981", "description": "Health notes"}},
+  {"model": "notes.category", "pk": 8, "fields": {"name": "Personal Journal", "slug": "personal-journal", "parent": null, "main_type": "personal-journal", "icon": "notebook", "color": "#8b5cf6", "description": "Journal notes"}},
+
+  {"model": "notes.category", "pk": 11, "fields": {"name": "Web Dev", "slug": "web-dev", "parent": 1, "main_type": "technology", "icon": "", "color": "#3b82f6", "description": ""}},
+  {"model": "notes.category", "pk": 12, "fields": {"name": "Mobile Dev", "slug": "mobile-dev", "parent": 1, "main_type": "technology", "icon": "", "color": "#3b82f6", "description": ""}},
+  {"model": "notes.category", "pk": 13, "fields": {"name": "DevOps & Cloud", "slug": "devops-cloud", "parent": 1, "main_type": "technology", "icon": "", "color": "#3b82f6", "description": ""}},
+  {"model": "notes.category", "pk": 14, "fields": {"name": "AI & ML", "slug": "ai-ml", "parent": 1, "main_type": "technology", "icon": "", "color": "#3b82f6", "description": ""}},
+  {"model": "notes.category", "pk": 15, "fields": {"name": "Open Source", "slug": "open-source", "parent": 1, "main_type": "technology", "icon": "", "color": "#3b82f6", "description": ""}},
+  {"model": "notes.category", "pk": 16, "fields": {"name": "Hardware & IoT", "slug": "hardware-iot", "parent": 1, "main_type": "technology", "icon": "", "color": "#3b82f6", "description": ""}},
+
+  {"model": "notes.category", "pk": 21, "fields": {"name": "Labs Solving", "slug": "labs-solving", "parent": 2, "main_type": "cybersecurity", "icon": "", "color": "#E94560", "description": ""}},
+  {"model": "notes.category", "pk": 22, "fields": {"name": "Vuln Research", "slug": "vuln-research", "parent": 2, "main_type": "cybersecurity", "icon": "", "color": "#E94560", "description": ""}},
+  {"model": "notes.category", "pk": 23, "fields": {"name": "Malware Analysis", "slug": "malware-analysis", "parent": 2, "main_type": "cybersecurity", "icon": "", "color": "#E94560", "description": ""}},
+  {"model": "notes.category", "pk": 24, "fields": {"name": "Pen Testing", "slug": "pen-testing", "parent": 2, "main_type": "cybersecurity", "icon": "", "color": "#E94560", "description": ""}},
+  {"model": "notes.category", "pk": 25, "fields": {"name": "Network Security", "slug": "network-security", "parent": 2, "main_type": "cybersecurity", "icon": "", "color": "#E94560", "description": ""}},
+  {"model": "notes.category", "pk": 26, "fields": {"name": "OSINT & Recon", "slug": "osint-recon", "parent": 2, "main_type": "cybersecurity", "icon": "", "color": "#E94560", "description": ""}},
+  {"model": "notes.category", "pk": 27, "fields": {"name": "Defensive Security", "slug": "defensive-security", "parent": 2, "main_type": "cybersecurity", "icon": "", "color": "#E94560", "description": ""}},
+
+  {"model": "notes.category", "pk": 31, "fields": {"name": "Computer Science", "slug": "computer-science", "parent": 3, "main_type": "educational", "icon": "", "color": "#22c55e", "description": ""}},
+  {"model": "notes.category", "pk": 32, "fields": {"name": "Mathematics", "slug": "mathematics", "parent": 3, "main_type": "educational", "icon": "", "color": "#22c55e", "description": ""}},
+  {"model": "notes.category", "pk": 33, "fields": {"name": "Physics & Engineering", "slug": "physics-engineering", "parent": 3, "main_type": "educational", "icon": "", "color": "#22c55e", "description": ""}},
+  {"model": "notes.category", "pk": 34, "fields": {"name": "Biology & Medicine", "slug": "biology-medicine", "parent": 3, "main_type": "educational", "icon": "", "color": "#22c55e", "description": ""}},
+  {"model": "notes.category", "pk": 35, "fields": {"name": "History & Philosophy", "slug": "history-philosophy", "parent": 3, "main_type": "educational", "icon": "", "color": "#22c55e", "description": ""}},
+  {"model": "notes.category", "pk": 36, "fields": {"name": "Language & Literature", "slug": "language-literature", "parent": 3, "main_type": "educational", "icon": "", "color": "#22c55e", "description": ""}},
+
+  {"model": "notes.category", "pk": 41, "fields": {"name": "Politics & Policy", "slug": "politics-policy", "parent": 4, "main_type": "global-news", "icon": "", "color": "#f97316", "description": ""}},
+  {"model": "notes.category", "pk": 42, "fields": {"name": "Economics & Trade", "slug": "economics-trade", "parent": 4, "main_type": "global-news", "icon": "", "color": "#f97316", "description": ""}},
+  {"model": "notes.category", "pk": 43, "fields": {"name": "Climate & Environment", "slug": "climate-environment", "parent": 4, "main_type": "global-news", "icon": "", "color": "#f97316", "description": ""}},
+  {"model": "notes.category", "pk": 44, "fields": {"name": "Science & Discovery", "slug": "science-discovery", "parent": 4, "main_type": "global-news", "icon": "", "color": "#f97316", "description": ""}},
+  {"model": "notes.category", "pk": 45, "fields": {"name": "Conflict & Geopolitics", "slug": "conflict-geopolitics", "parent": 4, "main_type": "global-news", "icon": "", "color": "#f97316", "description": ""}},
+  {"model": "notes.category", "pk": 46, "fields": {"name": "Society & Culture", "slug": "society-culture", "parent": 4, "main_type": "global-news", "icon": "", "color": "#f97316", "description": ""}},
+
+  {"model": "notes.category", "pk": 51, "fields": {"name": "Research Papers", "slug": "research-papers", "parent": 5, "main_type": "science-research", "icon": "", "color": "#06b6d4", "description": ""}},
+  {"model": "notes.category", "pk": 52, "fields": {"name": "Experiments & PoC", "slug": "experiments-poc", "parent": 5, "main_type": "science-research", "icon": "", "color": "#06b6d4", "description": ""}},
+  {"model": "notes.category", "pk": 53, "fields": {"name": "Data Analysis", "slug": "data-analysis", "parent": 5, "main_type": "science-research", "icon": "", "color": "#06b6d4", "description": ""}},
+  {"model": "notes.category", "pk": 54, "fields": {"name": "Case Studies", "slug": "case-studies", "parent": 5, "main_type": "science-research", "icon": "", "color": "#06b6d4", "description": ""}},
+
+  {"model": "notes.category", "pk": 61, "fields": {"name": "Stock Analysis", "slug": "stock-analysis", "parent": 6, "main_type": "finance-markets", "icon": "", "color": "#f59e0b", "description": ""}},
+  {"model": "notes.category", "pk": 62, "fields": {"name": "Crypto & DeFi", "slug": "crypto-defi", "parent": 6, "main_type": "finance-markets", "icon": "", "color": "#f59e0b", "description": ""}},
+  {"model": "notes.category", "pk": 63, "fields": {"name": "Personal Finance", "slug": "personal-finance", "parent": 6, "main_type": "finance-markets", "icon": "", "color": "#f59e0b", "description": ""}},
+  {"model": "notes.category", "pk": 64, "fields": {"name": "Economic Reports", "slug": "economic-reports", "parent": 6, "main_type": "finance-markets", "icon": "", "color": "#f59e0b", "description": ""}},
+
+  {"model": "notes.category", "pk": 71, "fields": {"name": "Mental Health", "slug": "mental-health", "parent": 7, "main_type": "health-wellness", "icon": "", "color": "#10b981", "description": ""}},
+  {"model": "notes.category", "pk": 72, "fields": {"name": "Fitness & Nutrition", "slug": "fitness-nutrition", "parent": 7, "main_type": "health-wellness", "icon": "", "color": "#10b981", "description": ""}},
+  {"model": "notes.category", "pk": 73, "fields": {"name": "Medical Research", "slug": "medical-research", "parent": 7, "main_type": "health-wellness", "icon": "", "color": "#10b981", "description": ""}},
+
+  {"model": "notes.category", "pk": 81, "fields": {"name": "Daily Log", "slug": "daily-log", "parent": 8, "main_type": "personal-journal", "icon": "", "color": "#8b5cf6", "description": ""}},
+  {"model": "notes.category", "pk": 82, "fields": {"name": "Goals & Habits", "slug": "goals-habits", "parent": 8, "main_type": "personal-journal", "icon": "", "color": "#8b5cf6", "description": ""}},
+  {"model": "notes.category", "pk": 83, "fields": {"name": "Reflections", "slug": "reflections", "parent": 8, "main_type": "personal-journal", "icon": "", "color": "#8b5cf6", "description": ""}}
+]

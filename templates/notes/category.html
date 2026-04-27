@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ category.name }}</h1>
+{% if labs_stats %}
+<section class="labs-panel">
+    <canvas id="labsChart" width="300" height="300"></canvas>
+    <div class="labs-metrics">
+        <p>Total labs: {{ labs_stats.total }}</p>
+        <p>Solved: {{ labs_stats.solved }}</p>
+        <p>In Progress: {{ labs_stats.in_progress }}</p>
+        <p>Unsolved: {{ labs_stats.unsolved }}</p>
+        {% for p in labs_stats.platform_counts %}
+            <p>{{ p.ctf_platform }}: {{ p.c }}</p>
+        {% endfor %}
+    </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('labsChart');
+if (ctx) {
+ new Chart(ctx, {type: 'pie', data: {labels: ['Solved', 'In Progress', 'Unsolved'], datasets: [{data: [{{ labs_stats.solved }}, {{ labs_stats.in_progress }}, {{ labs_stats.unsolved }}], backgroundColor: ['#22c55e', '#f59e0b', '#ef4444']}]} });
+}
+</script>
+{% endif %}
+<div class="notes-grid">
+{% for note in notes %}
+    <article class="note-card"><h3><a href="{% url 'notes:detail' note.slug %}">{{ note.title }}</a></h3></article>
+{% empty %}
+    <p class="muted">No notes in this category.</p>
+{% endfor %}
+</div>
+{% endblock %}

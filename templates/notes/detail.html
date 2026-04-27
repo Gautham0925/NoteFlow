@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load icons %}
+{% block content %}
+<div id="progressBar"></div>
+<article class="reader">
+    {% if note.cover_image %}
+        <img src="{{ note.cover_image.url }}" class="cover-bleed" alt="cover">
+    {% endif %}
+    <div class="reader-head">
+        {% if note.category %}<span class="chip" style="background: {{ note.category.color }}22; color: {{ note.category.color }}">{{ note.category.name }}</span>{% endif %}
+        {% if is_labs and note.ctf_difficulty %}
+            <span class="chip ctf {{ note.ctf_difficulty|lower }}">{{ note.ctf_difficulty }}</span>
+        {% endif %}
+        <h1>{{ note.title }}</h1>
+        <div class="author-row">
+            {% if note.author.avatar %}<img src="{{ note.author.avatar.url }}" class="avatar-sm" alt="avatar">{% else %}<span class="avatar-fallback">{{ note.author.username|first|upper }}</span>{% endif %}
+            <span>{{ note.author.username }} · {{ note.created_at|date:'M d, Y' }} · {{ note.reading_time }} min read</span>
+        </div>
+    </div>
+
+    <section class="reader-body content-prose">{{ note.body|safe }}</section>
+
+    {% if images %}
+    <section>
+        {% for img in images %}
+            <figure class="inline-shot">
+                <img src="{{ img.image.url }}" alt="screenshot">
+                {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+            </figure>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if documents %}
+    <section class="doc-list">
+        <h3>{{ 'paperclip'|icon_svg }} Reference Documents</h3>
+        {% for doc in documents %}
+        <div class="doc-row">
+            <span>{{ doc.get_file_icon|icon_svg }}</span>
+            <div>
+                <strong>{{ doc.original_name }}</strong>
+                {% if doc.caption %}<p class="muted"><em>{{ doc.caption }}</em></p>{% endif %}
+            </div>
+            <span>{{ doc.get_size_display }}</span>
+            <a class="btn btn-outline" href="{% url 'notes:document_view' doc.id %}">View</a>
+            <a class="btn btn-accent" href="{% url 'notes:document_download' doc.id %}">Download</a>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if is_labs %}
+    <section class="labs-details">
+        <h3>{{ 'flask'|icon_svg }} Lab Details</h3>
+        <div class="chips">
+            <span class="chip">{{ note.ctf_platform }}</span>
+            <span class="chip ctf {{ note.ctf_difficulty|lower }}">{{ note.ctf_difficulty }}</span>
+            <span class="chip">{{ note.ctf_status }}</span>
+        </div>
+        <div class="chips">
+            {% for tag in ctf_tag_list %}<span class="chip">{{ tag }}</span>{% endfor %}
+        </div>
+        {% if request.user == note.author and note.ctf_flag %}
+            <p><strong>Flag:</strong> {{ note.ctf_flag }}</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <section>
+        <h3>Related Notes</h3>
+        <div class="related-grid">
+            {% for r in related_notes %}
+                <a class="related-card" href="{% url 'notes:detail' r.slug %}">{{ r.title }}</a>
+            {% empty %}
+                <p class="muted">No related notes found.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if request.user == note.author %}
+    <div class="actions-right">
+        <a class="btn btn-outline" href="{% url 'notes:edit' note.slug %}">Edit</a>
+        <a class="btn btn-danger" href="{% url 'notes:delete' note.slug %}">Delete</a>
+    </div>
+    {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load icons %}
+{% block content %}
+<div class="auth-card">
+    <h2>{{ 'lock'|icon_svg }} Protected Note</h2>
+    <p>Enter PIN to unlock <strong>{{ note.title }}</strong>.</p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="password" name="pin" maxlength="6" pattern="\d{4,6}" required>
+        <button class="btn btn-accent w-full" type="submit">Unlock</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Knowledge Graph</h1>
+<div class="graph-controls">
+    <button id="zoomIn" class="btn btn-outline">+</button>
+    <button id="zoomOut" class="btn btn-outline">-</button>
+    <button id="resetGraph" class="btn btn-outline">Reset</button>
+    <select id="graphCategoryFilter"></select>
+</div>
+<div id="graphLegend" class="legend"></div>
+<svg id="graphSvg" width="100%" height="650"></svg>
+{% endblock %}
+{% block extra_js %}
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+fetch('/api/knowledge-graph/').then(r => r.json()).then(data => {
+  const svg = d3.select('#graphSvg');
+  const width = svg.node().clientWidth;
+  const height = 650;
+  const g = svg.append('g');
+  const zoom = d3.zoom().on('zoom', (e) => g.attr('transform', e.transform));
+  svg.call(zoom);
+
+  const link = g.append('g').selectAll('line').data(data.links).enter().append('line').attr('stroke', '#94a3b8').attr('stroke-opacity', 0.4);
+  const node = g.append('g').selectAll('circle').data(data.nodes).enter().append('circle')
+      .attr('r', d => 8 + Math.min(22, d.view_count / 2))
+      .attr('fill', d => d.color)
+      .on('click', (event, d) => {
+        window.location.href = '/note/' + d.slug + '/';
+      });
+
+  const label = g.append('g').selectAll('text').data(data.nodes).enter().append('text').text(d => d.title).attr('font-size', '12px').attr('fill', '#1a1a1a');
+
+  const sim = d3.forceSimulation(data.nodes)
+      .force('link', d3.forceLink(data.links).id(d => d.id).distance(90))
+      .force('charge', d3.forceManyBody().strength(-180))
+      .force('center', d3.forceCenter(width / 2, height / 2));
+
+  sim.on('tick', () => {
+    link.attr('x1', d => d.source.x).attr('y1', d => d.source.y).attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+    node.attr('cx', d => d.x).attr('cy', d => d.y);
+    label.attr('x', d => d.x + 10).attr('y', d => d.y + 4);
+  });
+
+  const categories = [...new Set(data.nodes.map(n => n.category))];
+  const filter = document.getElementById('graphCategoryFilter');
+  filter.innerHTML = '<option value="">All categories</option>' + categories.map(c => '<option>' + c + '</option>').join('');
+  filter.addEventListener('change', () => {
+    const selected = filter.value;
+    node.style('opacity', d => !selected || d.category === selected ? 1 : 0.2);
+    label.style('opacity', d => !selected || d.category === selected ? 1 : 0.2);
+  });
+
+  document.getElementById('zoomIn').onclick = () => svg.transition().call(zoom.scaleBy, 1.2);
+  document.getElementById('zoomOut').onclick = () => svg.transition().call(zoom.scaleBy, 0.8);
+  document.getElementById('resetGraph').onclick = () => svg.transition().call(zoom.transform, d3.zoomIdentity);
+
+  const legend = document.getElementById('graphLegend');
+  legend.innerHTML = categories.map(c => {
+     const n = data.nodes.find(x => x.category === c);
+     return '<span><i style="background:' + n.color + '"></i>' + c + '</span>';
+  }).join('');
+});
+</script>
+{% endblock %}

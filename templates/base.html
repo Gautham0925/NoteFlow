@@ -1,0 +1,151 @@
+{% load static icons %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>NoteFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+<div class="app-shell">
+    <header class="topbar">
+        <div class="left-group">
+            <button class="hamburger" id="sidebarToggle" aria-label="Open menu">☰</button>
+            <a href="{% url 'notes:list' %}" class="brand">NoteFlow</a>
+        </div>
+        <div class="right-group">
+            {% if request.user.is_authenticated %}
+                <form action="{% url 'notes:list' %}" method="get" class="nav-search">
+                    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search notes...">
+                </form>
+                <a href="{% url 'notes:create' %}" class="btn btn-accent">
+                    {{ 'plus'|icon_svg }}
+                    New Note
+                </a>
+                <div class="bell-wrap">
+                    <button id="bellButton" class="icon-btn" aria-label="Notifications">
+                        {{ 'bell'|icon_svg }}
+                        {% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}
+                    </button>
+                    <div class="bell-dropdown" id="bellDropdown">
+                        {% for n in latest_notifications %}
+                            <div class="notif-item {% if not n.is_read %}unread{% endif %}">{{ n.message }}</div>
+                        {% empty %}
+                            <div class="notif-item muted">No notifications yet</div>
+                        {% endfor %}
+                        <button id="markReadBtn" class="btn btn-outline w-full" data-url="{% url 'mark_notifications_read' %}">Mark all read</button>
+                    </div>
+                </div>
+                <div class="avatar-menu-wrap">
+                    <button class="avatar-menu-btn" id="avatarMenuBtn">
+                        {% if request.user.avatar %}
+                            <img src="{{ request.user.avatar.url }}" class="avatar-sm" alt="avatar">
+                        {% else %}
+                            <span class="avatar-fallback">{{ request.user.username|first|upper }}</span>
+                        {% endif %}
+                    </button>
+                    <div class="avatar-dropdown" id="avatarDropdown">
+                        <a href="{% url 'accounts:profile' %}">{{ 'user'|icon_svg }}View Profile</a>
+                        <a href="{% url 'accounts:profile_edit' %}">{{ 'edit'|icon_svg }}Edit Profile</a>
+                        <a href="{% url 'accounts:password_change' %}">{{ 'key'|icon_svg }}Change Password</a>
+                        <a href="{% url 'accounts:sessions' %}">{{ 'monitor'|icon_svg }}Active Sessions</a>
+                        <hr>
+                        <a href="{% url 'accounts:logout' %}">{{ 'logout'|icon_svg }}Sign Out</a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline">Sign In</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-accent">Register</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="content-shell">
+        {% if request.user.is_authenticated %}
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon" aria-hidden="true">{{ 'menu'|icon_svg }}</div>
+                    <span class="logo-text">NoteFlow</span>
+                </div>
+                <button class="toggle-btn" id="sidebarCollapseBtn" type="button" aria-label="Collapse sidebar">
+                    <span id="sidebarToggleIcon">{{ 'collapse-left'|icon_svg }}</span>
+                </button>
+            </div>
+
+            <div class="search-wrap">
+                <div class="search-inner">
+                    {{ 'search'|icon_svg }}
+                    <input type="text" placeholder="Search notes...">
+                </div>
+            </div>
+
+            <nav class="nav-section">
+                <a class="all-notes {% if request.path == '/' %}active{% endif %}" href="{% url 'notes:list' %}">
+                    {{ 'folder'|icon_svg }}
+                    <span>ALL NOTES</span>
+                </a>
+
+                <div class="section-label">Categories</div>
+
+                {% for item in sidebar_categories %}
+                <div class="cat-item" data-slug="{{ item.root.slug }}">
+                    <button class="cat-header" type="button" data-toggle="cat">
+                        <span class="cat-emoji cat-icon-wrap" aria-hidden="true">{{ item.root.icon|icon_svg }}</span>
+                        <span class="cat-name">{{ item.root.name }}</span>
+                        <span class="cat-count">{{ item.total }}</span>
+                        <svg class="chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path d="M9 18l6-6-6-6"></path>
+                        </svg>
+                    </button>
+                    <div class="subcats">
+                        {% for c in item.children %}
+                            <a href="{% url 'notes:category' c.slug %}" class="subcat {% if request.path == '/category/'|add:c.slug|add:'/' %}active{% endif %}">
+                                <div class="subcat-dot"></div>
+                                {{ c.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-row">
+                    {% if request.user.avatar %}
+                        <img src="{{ request.user.avatar.url }}" class="avatar" alt="avatar">
+                    {% else %}
+                        <div class="avatar">{{ request.user.username|first|upper }}</div>
+                    {% endif %}
+                    <div class="user-info">
+                        <div class="user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+                        <div class="user-role">
+                            {{ 'award'|icon_svg }}
+                            {% if request.user.bio %}{{ request.user.bio|truncatechars:28 }}{% else %}Knowledge Builder{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        {% endif %}
+
+        <div class="backdrop" id="sidebarBackdrop"></div>
+
+        <main class="main-content {% if request.user.is_authenticated %}with-sidebar{% endif %}">
+        <div class="toast-stack">
+            {% for message in messages %}
+                <div class="toast {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

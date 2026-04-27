@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card">
+    <h2>Two-Factor Authentication</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input class="otp-input" type="text" name="token" maxlength="12" placeholder="123456" required>
+        <button class="btn btn-accent w-full" type="submit">Verify</button>
+    </form>
+    <p class="muted center">Use a backup code instead if your app is unavailable.</p>
+</div>
+{% endblock %}

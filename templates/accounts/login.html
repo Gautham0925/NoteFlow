@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load icons %}
+{% block content %}
+<div class="auth-card">
+    <h1 class="center">NoteFlow</h1>
+    <form method="post">
+        {% csrf_token %}
+        <label>Username/Email</label>
+        {{ form.username_or_email }}
+        <label>Password</label>
+        <div class="password-wrap">{{ form.password }}<button type="button" class="toggle-pass">{{ 'eye'|icon_svg }}</button></div>
+        <label class="inline">{{ form.remember_me }} Remember me</label>
+        <div class="right"><a href="{% url 'accounts:password_reset' %}">Forgot password?</a></div>
+        <button class="btn btn-accent w-full" type="submit">Sign In</button>
+    </form>
+    <hr>
+    <p class="center">Don't have an account? <a href="{% url 'accounts:register' %}">Register →</a></p>
+</div>
+{% endblock %}
