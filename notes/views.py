@@ -36,38 +36,7 @@ class NoteListView(LoginRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        from accounts.models import WritingStreak
-
-        today = timezone.localdate()
-        user = self.request.user
-        streak = WritingStreak.objects.filter(user=user).first()
-
-        week_count = Note.objects.filter(author=user, created_at__date__gte=today - timedelta(days=7)).count()
-        month_count = Note.objects.filter(author=user, created_at__date__gte=today - timedelta(days=30)).count()
-        total_views = NoteView.objects.filter(note__author=user).count()
-
-        most_viewed = (
-            Note.objects.filter(author=user)
-            .annotate(view_count=Count("views"))
-            .order_by("-view_count", "-created_at")[:5]
-        )
-        on_this_day = Note.objects.filter(
-            author=user,
-            created_at__month=today.month,
-            created_at__day=today.day,
-        ).exclude(created_at__year=today.year)
-
-        context.update(
-            {
-                "streak": streak,
-                "week_count": week_count,
-                "month_count": month_count,
-                "total_views": total_views,
-                "most_viewed": most_viewed,
-                "on_this_day": on_this_day,
-                "search_query": self.request.GET.get("q", ""),
-            }
-        )
+        context["search_query"] = self.request.GET.get("q", "")
         return context
 
 
@@ -345,10 +314,73 @@ def knowledge_graph_view(request):
 
 
 @login_required
-def news_feed_view(request):
+@require_GET
+def stats_api(request):
+    from accounts.models import WritingStreak
+
+    user = request.user
+    today = timezone.localdate()
+    streak_obj = WritingStreak.objects.filter(user=user).first()
+    return JsonResponse(
+        {
+            "streak": streak_obj.current_streak if streak_obj else 0,
+            "week": Note.objects.filter(
+                author=user,
+                created_at__date__gte=today - timedelta(days=7),
+            ).count(),
+            "month": Note.objects.filter(
+                author=user,
+                created_at__date__gte=today - timedelta(days=30),
+            ).count(),
+            "total_views": NoteView.objects.filter(note__author=user).count(),
+        }
+    )
+
+
+@login_required
+@require_GET
+def insights_api(request):
+    user = request.user
+    today = timezone.localdate()
+
+    most_viewed = (
+        Note.objects.filter(author=user)
+        .annotate(view_count=Count("views"))
+        .order_by("-view_count", "-created_at")
+        .values("title", "slug", "view_count")[:5]
+    )
+
+    on_this_day_qs = Note.objects.filter(
+        author=user,
+        created_at__month=today.month,
+        created_at__day=today.day,
+    ).exclude(created_at__year=today.year).values("title", "slug", "created_at")
+
+    on_this_day = [
+        {
+            "title": n["title"],
+            "slug": n["slug"],
+            "years_ago": today.year - n["created_at"].year,
+        }
+        for n in on_this_day_qs
+    ]
+
+    return JsonResponse(
+        {
+            "most_viewed": list(most_viewed),
+            "on_this_day": on_this_day,
+        }
+    )
+
+
+@login_required
+@require_GET
+def news_feed_data(request):
     tab = request.GET.get("tab", "all")
     cache_key = f"news_feed_{tab}"
-    items = cache.get(cache_key)
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return JsonResponse({"articles": cached})
 
     feeds = {
         "technology": [
@@ -364,27 +396,31 @@ def news_feed_view(request):
         ],
     }
 
-    if items is None:
-        items = []
-        selected = feeds
-        if tab in feeds:
-            selected = {tab: feeds[tab]}
-        for name, urls in selected.items():
-            for url in urls:
-                parsed = feedparser.parse(url)
-                for entry in parsed.entries[:10]:
-                    items.append(
+    selected = feeds if tab == "all" else {tab: feeds[tab]} if tab in feeds else feeds
+    articles = []
+    for name, urls in selected.items():
+        for url in urls:
+            try:
+                feed = feedparser.parse(url)
+                for entry in feed.entries[:10]:
+                    articles.append(
                         {
-                            "source": name.replace("-", " ").title(),
+                            "source": feed.feed.get("title", name.replace("-", " ").title()),
                             "title": entry.get("title", "Untitled"),
                             "link": entry.get("link", "#"),
                             "published": entry.get("published", ""),
-                            "summary": entry.get("summary", ""),
+                            "summary": entry.get("summary", "")[:200],
+                            "category": name,
                         }
                     )
-        cache.set(cache_key, items, timeout=60 * 30)
+            except Exception:
+                continue
 
-    if not items:
-        messages.error(request, "Unable to load feed. Try again later.")
+    cache.set(cache_key, articles, 60 * 30)
+    return JsonResponse({"articles": articles})
 
-    return render(request, "news/feed.html", {"items": items, "tab": tab})
+
+@login_required
+def news_feed_view(request):
+    tab = request.GET.get("tab", "all")
+    return render(request, "news/feed.html", {"tab": tab, "skeleton_range": range(6)})

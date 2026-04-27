@@ -464,3 +464,48 @@ a { color: inherit; text-decoration: none; }
   .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-footer { flex-direction: column; }
 }
+
+/* ── Skeleton loaders ─────────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #1e2a45 25%,
+    #2a3a55 50%,
+    #1e2a45 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.sk-image  { height: 180px; width: 100%; margin-bottom: 10px; }
+.sk-title  { height: 14px; width: 75%; margin-bottom: 8px; }
+.sk-title-short { height: 14px; width: 45%; margin-bottom: 8px; }
+.sk-text   { height: 11px; width: 100%; margin-bottom: 6px; }
+.sk-text-short { height: 11px; width: 60%; margin-bottom: 6px; }
+.sk-badge  { height: 20px; width: 70px; border-radius: 20px; }
+.sk-avatar { height: 36px; width: 36px; border-radius: 50%; }
+.sk-stat   { height: 48px; width: 100%; border-radius: 8px; }
+.sk-row    { height: 40px; width: 100%; margin-bottom: 4px; border-radius: 4px; }
+
+.skeleton-card {
+  background: #0f1a2e;
+  border: 0.5px solid #1e2a45;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+#graph-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 650px;
+  border-radius: 8px;
+}
+/* ────────────────────────────────────────────────────────────── */

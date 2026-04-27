@@ -1,6 +1,5 @@
 {% extends 'base.html' %}
 {% load icons %}
-{% load icons %}
 {% block content %}
 <h1>{{ 'newspaper'|icon_svg }} News Feed</h1>
 <div class="tabs">
@@ -10,17 +9,45 @@
     <a class="tab {% if tab == 'global-news' %}active{% endif %}" href="?tab=global-news">Global News</a>
 </div>
 
-<div class="feed-list">
-{% for item in items %}
-    <article class="feed-card">
-        <span class="chip">{{ item.source }}</span>
-        <h3><a href="{{ item.link }}" target="_blank" rel="noopener">{{ item.title }}</a></h3>
-        <small>{{ item.published }}</small>
-        <p>{{ item.summary|striptags|truncatewords:35 }}</p>
-        <a class="btn btn-outline" href="{% url 'notes:create' %}?title={{ item.title|urlencode }}&source_url={{ item.link|urlencode }}">{{ 'note'|icon_svg }} Save to NoteFlow</a>
+<div id="news-grid" class="feed-list">
+    {% for _ in skeleton_range %}
+    <article class="skeleton-card">
+        <div class="skeleton sk-badge"></div>
+        <div class="skeleton sk-title" style="margin-top:10px;"></div>
+        <div class="skeleton sk-title-short"></div>
+        <div class="skeleton sk-text" style="margin-top:8px;"></div>
+        <div class="skeleton sk-text"></div>
+        <div class="skeleton sk-text-short"></div>
     </article>
-{% empty %}
-    <p class="muted">Unable to load feed. Try again later.</p>
-{% endfor %}
+    {% endfor %}
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function() {
+  var tab = new URLSearchParams(window.location.search).get('tab') || 'all';
+  fetch('/news/feed-data/?tab=' + encodeURIComponent(tab))
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      var grid = document.getElementById('news-grid');
+      if (!data.articles || data.articles.length === 0) {
+        grid.innerHTML = '<p class="muted">Unable to load feed. Try again later.</p>';
+        return;
+      }
+      grid.innerHTML = data.articles.map(function(a) {
+        return '<article class="feed-card">' +
+          '<span class="chip">' + a.source + '</span>' +
+          '<h3><a href="' + a.link + '" target="_blank" rel="noopener">' + a.title + '</a></h3>' +
+          '<small>' + a.published + '</small>' +
+          '<p>' + a.summary + '</p>' +
+          '<a class="btn btn-outline" href="/note/new/?title=' + encodeURIComponent(a.title) + '&source_url=' + encodeURIComponent(a.link) + '">Save to NoteFlow</a>' +
+          '</article>';
+      }).join('');
+    })
+    .catch(function() {
+      document.getElementById('news-grid').innerHTML =
+        '<p class="muted">Unable to load feed. Try again later.</p>';
+    });
+})();
+</script>
 {% endblock %}

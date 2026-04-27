@@ -1,38 +1,30 @@
 {% extends 'base.html' %}
 {% load icons %}
 {% block content %}
-<section class="stats-grid">
-    <div class="stat-card"><h4>{{ 'flame'|icon_svg }}Day Streak</h4><p class="countup" data-count="{{ streak.current_streak|default:0 }}">0</p></div>
-    <div class="stat-card"><h4>{{ 'notebook'|icon_svg }}This Week</h4><p class="countup" data-count="{{ week_count }}">0</p></div>
-    <div class="stat-card"><h4>{{ 'calendar'|icon_svg }}This Month</h4><p class="countup" data-count="{{ month_count }}">0</p></div>
-    <div class="stat-card"><h4>{{ 'eye'|icon_svg }}Total Views</h4><p class="countup" data-count="{{ total_views }}">0</p></div>
+<section id="stats-row" class="stats-grid">
+    <div class="skeleton sk-stat"></div>
+    <div class="skeleton sk-stat"></div>
+    <div class="skeleton sk-stat"></div>
+    <div class="skeleton sk-stat"></div>
 </section>
 
 <section class="dual-panel">
     <div class="panel">
         <h3>MOST VIEWED</h3>
-        {% for note in most_viewed %}
-            <a class="compact-row" href="{% url 'notes:detail' note.slug %}">
-                <span>{{ forloop.counter }}</span>
-                <span class="row-title">{{ note.title }}</span>
-                <span>{{ 'eye'|icon_svg }} {{ note.view_count }}</span>
-            </a>
-        {% empty %}
-            <div class="compact-row muted">No views recorded yet</div>
-        {% endfor %}
+        <div id="most-viewed">
+            {% for _ in "12345" %}
+            <div class="skeleton sk-row"></div>
+            {% endfor %}
+        </div>
     </div>
     <div class="panel">
         <h3>ON THIS DAY</h3>
         <small>{% now "F j" %}</small>
-        {% for note in on_this_day %}
-            <a class="compact-row" href="{% url 'notes:detail' note.slug %}">
-                <span>{{ 'notebook'|icon_svg }}</span>
-                <span class="row-title">{{ note.title }}</span>
-                <span>{{ note.created_at|timesince }} ago</span>
-            </a>
-        {% empty %}
-            <div class="compact-row muted">Nothing written on this day in past years</div>
-        {% endfor %}
+        <div id="on-this-day">
+            {% for _ in "12345" %}
+            <div class="skeleton sk-row"></div>
+            {% endfor %}
+        </div>
     </div>
 </section>
 
@@ -65,3 +57,64 @@
     {% endfor %}
 </section>
 {% endblock %}
+{% block extra_js %}
+<script>
+fetch('/api/stats/')
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    document.getElementById('stats-row').innerHTML =
+      '<div class="stat-card"><h4>🔥 Day Streak</h4><p class="countup" data-count="' + data.streak + '">0</p></div>' +
+      '<div class="stat-card"><h4>📝 This Week</h4><p class="countup" data-count="' + data.week + '">0</p></div>' +
+      '<div class="stat-card"><h4>📅 This Month</h4><p class="countup" data-count="' + data.month + '">0</p></div>' +
+      '<div class="stat-card"><h4>👁 Total Views</h4><p class="countup" data-count="' + data.total_views + '">0</p></div>';
+    document.querySelectorAll('#stats-row .countup').forEach(function(el) {
+      var target = parseInt(el.dataset.count, 10);
+      var step = Math.ceil(target / 30) || 1;
+      var current = 0;
+      var timer = setInterval(function() {
+        current = Math.min(current + step, target);
+        el.textContent = current;
+        if (current >= target) clearInterval(timer);
+      }, 30);
+    });
+  })
+  .catch(function() {
+    document.getElementById('stats-row').innerHTML =
+      '<div class="stat-card"><h4>🔥 Day Streak</h4><p>—</p></div>' +
+      '<div class="stat-card"><h4>📝 This Week</h4><p>—</p></div>' +
+      '<div class="stat-card"><h4>📅 This Month</h4><p>—</p></div>' +
+      '<div class="stat-card"><h4>👁 Total Views</h4><p>—</p></div>';
+  });
+
+fetch('/api/insights/')
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    var mv = document.getElementById('most-viewed');
+    mv.innerHTML = data.most_viewed.length
+      ? data.most_viewed.map(function(n, i) {
+          return '<a href="/note/' + n.slug + '/" class="compact-row">' +
+            '<span>' + (i + 1) + '</span>' +
+            '<span class="row-title">' + n.title + '</span>' +
+            '<span>👁 ' + n.view_count + '</span>' +
+            '</a>';
+        }).join('')
+      : '<div class="compact-row muted">No views recorded yet</div>';
+
+    var otd = document.getElementById('on-this-day');
+    otd.innerHTML = data.on_this_day.length
+      ? data.on_this_day.map(function(n) {
+          return '<a href="/note/' + n.slug + '/" class="compact-row">' +
+            '<span>📝</span>' +
+            '<span class="row-title">' + n.title + '</span>' +
+            '<span class="muted">' + n.years_ago + ' yr ago</span>' +
+            '</a>';
+        }).join('')
+      : '<div class="compact-row muted">Nothing written on this day in past years</div>';
+  })
+  .catch(function() {
+    document.getElementById('most-viewed').innerHTML = '<div class="compact-row muted">No views recorded yet</div>';
+    document.getElementById('on-this-day').innerHTML = '<div class="compact-row muted">Nothing written on this day in past years</div>';
+  });
+</script>
+{% endblock %}
+
